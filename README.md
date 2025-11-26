@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # music-streaming-service
+=======
+# lagb4
+>>>>>>> 7fd176d9deb013e5193d61d02d5406d8042ddf74
 
 
 
@@ -15,14 +19,22 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
+<<<<<<< HEAD
 git remote add origin https://gitlab.com/nikitafed0504/music-streaming-service.git
+=======
+git remote add origin https://gitlab.com/nikitafed0504/lagb4.git
+>>>>>>> 7fd176d9deb013e5193d61d02d5406d8042ddf74
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
+<<<<<<< HEAD
 - [ ] [Set up project integrations](https://gitlab.com/nikitafed0504/music-streaming-service/-/settings/integrations)
+=======
+- [ ] [Set up project integrations](https://gitlab.com/nikitafed0504/lagb4/-/settings/integrations)
+>>>>>>> 7fd176d9deb013e5193d61d02d5406d8042ddf74
 
 ## Collaborate with your team
 
