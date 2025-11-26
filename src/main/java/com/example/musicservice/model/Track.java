@@ -1,7 +1,11 @@
 package com.example.musicservice.model;
 
+
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 @Data
@@ -12,18 +16,21 @@ public class Track {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 200)
+    @NotBlank
+    @Column(nullable = false)
     private String title;
 
+    @NotNull
+    @Positive
     @Column(nullable = false)
-    private Integer duration; // in seconds
+    private Integer duration;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "artist_id", nullable = false)
     @JsonBackReference("artist-tracks")
     private Artist artist;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "album_id")
     @JsonBackReference("album-tracks")
     private Album album;

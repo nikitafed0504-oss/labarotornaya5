@@ -14,6 +14,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
 
-    @Query("SELECT COUNT(p) FROM Playlist p WHERE p.user.id = :userId")
-    int countPlaylistsByUserId(@Param("userId") Long userId);
+    @Query("SELECT u FROM User u JOIN FETCH u.roles WHERE u.username = :username")
+    Optional<User> findByUsernameWithRoles(@Param("username") String username);
 }

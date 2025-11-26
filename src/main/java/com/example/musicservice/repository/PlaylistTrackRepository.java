@@ -20,7 +20,4 @@ public interface PlaylistTrackRepository extends JpaRepository<PlaylistTrack, Lo
 
     @Query("SELECT COALESCE(SUM(t.duration), 0) FROM PlaylistTrack pt JOIN pt.track t JOIN pt.playlist p WHERE p.user.id = :userId")
     int sumDurationByUserId(@Param("userId") Long userId);
-
-    @Query("SELECT COUNT(DISTINCT pt.track.artist) FROM PlaylistTrack pt JOIN pt.playlist p WHERE p.user.id = :userId")
-    int countUniqueArtistsByUserId(@Param("userId") Long userId);
 }

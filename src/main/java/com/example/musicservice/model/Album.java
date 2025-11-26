@@ -1,8 +1,11 @@
 package com.example.musicservice.model;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,15 +18,17 @@ public class Album {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 200)
+    @NotBlank
+    @Size(min = 1, max = 200)
+    @Column(nullable = false)
     private String title;
 
+    @NotNull
     @Column(name = "release_year", nullable = false)
     private Integer releaseYear;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "artist_id", nullable = false)
-    @JsonBackReference("artist-albums")
+    @ManyToOne
+    @JoinColumn(name = "artist_id")
     private Artist artist;
 
     @OneToMany(mappedBy = "album", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -15,16 +15,20 @@ public interface TrackRepository extends JpaRepository<Track, Long> {
     @Query("SELECT t FROM Track t WHERE t.artist.genre = :genre")
     List<Track> findByArtistGenre(@Param("genre") String genre);
 
-    @Query("SELECT t FROM Track t WHERE t.duration BETWEEN :minDuration AND :maxDuration")
-    List<Track> findByDurationBetween(@Param("minDuration") Integer minDuration, @Param("maxDuration") Integer maxDuration);
-
-    @Query("SELECT DISTINCT t FROM Track t WHERE t.artist.genre IN (" +
-            "SELECT DISTINCT t2.artist.genre FROM PlaylistTrack pt " +
-            "JOIN pt.track t2 JOIN pt.playlist p " +
-            "WHERE p.user.id = :userId) " +
-            "AND t.id NOT IN (" +
-            "SELECT t3.id FROM PlaylistTrack pt2 " +
-            "JOIN pt2.track t3 JOIN pt2.playlist p2 " +
-            "WHERE p2.user.id = :userId)")
+    @Query("""
+        SELECT DISTINCT t FROM Track t 
+        WHERE t.artist.genre IN (
+            SELECT DISTINCT t2.artist.genre FROM PlaylistTrack pt 
+            JOIN pt.track t2 JOIN pt.playlist p 
+            WHERE p.user.id = :userId
+        )
+        AND t.id NOT IN (
+            SELECT t3.id FROM PlaylistTrack pt2 
+            JOIN pt2.track t3 JOIN pt2.playlist p2 
+            WHERE p2.user.id = :userId
+        )
+        ORDER BY t.artist.name, t.title
+        LIMIT 10
+    """)
     List<Track> findRecommendedTracksByUserId(@Param("userId") Long userId);
 }
