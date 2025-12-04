@@ -1,6 +1,6 @@
 package com.example.musicservice.config;
 
-
+import com.example.musicservice.security.JwtAuthenticationFilter;
 import com.example.musicservice.service.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -15,6 +15,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -23,6 +24,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -48,25 +50,36 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authz -> authz
                         // Публичные эндпоинты
-                        .requestMatchers("/", "/health", "/h2-console/**").permitAll()
-                        .requestMatchers("/api/test", "/api/debug/**", "/api/generate-passwords").permitAll()
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/", "/health").permitAll()
+                        .requestMatchers("/h2-console/**").permitAll()  // Для H2 консоли
+                        .requestMatchers("/api/auth/**").permitAll()     // Аутентификация
+                        .requestMatchers("/api/decode/**").permitAll()   // Декодер токенов
+                        .requestMatchers("/api/debug-headers/**").permitAll() // Для отладки
+                        .requestMatchers("/api/simple-check").permitAll()    // Тестовый эндпоинт
 
-                        // Защищенные эндпоинты с ролевой моделью
-                        .requestMatchers("/api/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/artists/**", "/api/albums/**").hasAnyRole("ARTIST", "ADMIN")
-                        .requestMatchers("/api/tracks/**", "/api/playlists/**").hasAnyRole("USER", "ARTIST", "ADMIN")
+                        // Swagger/OpenAPI (если будете добавлять)
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
 
-                        // Все остальные запросы требуют аутентификации
+                        // Защищенные эндпоинты
+                        .requestMatchers("/api/test-auth/**").authenticated()
+                        .requestMatchers("/api/test-jwt").authenticated()
+                        .requestMatchers("/api/protected/**").authenticated()
+
+                        // CRUD операции требуют аутентификации
+                        .requestMatchers("/api/artists/**", "/api/albums/**",
+                                "/api/tracks/**", "/api/users/**",
+                                "/api/playlists/**").authenticated()
+
+                        // Все остальные
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers
-                        .frameOptions(frameOptions -> frameOptions.disable())
+                        .frameOptions(frameOptions -> frameOptions.disable()) // Для H2
                 )
-                .httpBasic(httpBasic -> {})
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                );
+                )
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

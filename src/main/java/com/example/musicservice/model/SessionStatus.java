@@ -1,4 +1,9 @@
 package com.example.musicservice.model;
 
-public class SessionStatus {
+public enum SessionStatus {
+    ACTIVE,
+    EXPIRED,
+    REVOKED,
+    REFRESHED,
+    LOGGED_OUT
 }

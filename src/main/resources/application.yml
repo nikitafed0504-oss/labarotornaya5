@@ -1,36 +1,49 @@
 server:
   port: 9090
+  servlet:
+    context-path: /
 
 spring:
   datasource:
-    url: jdbc:h2:mem:musicdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    url: jdbc:h2:mem:musicdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL
     username: sa
     password: password
     driver-class-name: org.h2.Driver
 
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
+    show-sql: true
     properties:
       hibernate:
         format_sql: true
-    show-sql: true
-    defer-datasource-initialization: true
+        dialect: org.hibernate.dialect.H2Dialect
+        jdbc:
+          batch_size: 20
 
   h2:
     console:
       enabled: true
       path: /h2-console
       settings:
-        web-allow-others: true
+        web-allow-others: false
 
   sql:
     init:
       mode: always
       platform: h2
+      data-locations: classpath:data.sql
+
+jwt:
+  secret: "your-secret-key-change-in-production-with-at-least-256-bits-longer-key-here"
+  access-token-expiration: 900000  # 15 минут
+  refresh-token-expiration: 604800000  # 7 дней
+  issuer: "music-service"
 
 logging:
   level:
-    com.example.musicstreaming: DEBUG
+    com.example.musicservice: DEBUG
+    org.springframework.security: INFO
+    org.springframework.web: INFO
     org.hibernate.SQL: DEBUG
-    org.springframework.security: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE

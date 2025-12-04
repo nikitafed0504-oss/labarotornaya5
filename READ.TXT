@@ -1,0 +1,113 @@
+🔐 ШАГ 3: Тестирование аутентификацииBearer eyJhbGciOiJIUzM4NCJ9.eyJ0b2tlbklkIjoiZjY1OTA4OWUtNTM4My00OWViLWEyMzEtZjNlNzg4OWEzNjZmIiwicm9sZXMiOlsiVVNFUiJdLCJ0b2tlblR5cGUiOiJhY2Nlc3MiLCJ1c2VySWQiOjMsInVzZXJuYW1lIjoidXNlcjEiLCJzdWIiOiJ1c2VyMSIsImlzcyI6Im11c2ljLXNlcnZpY2UiLCJpYXQiOjE3NjQ3NTg3NjYsImV4cCI6MTc2NDc1OTY2Nn0.t8FBJrBzOI9U8GN52meIiL1iQn_uqHKwUfK4IMb_bM1Fdzv7jZi3PnT2Uys9zWOI
+3.1 Проверка публичных эндпоинтов
+Запрос 1: Health Check
+
+text
+✅ Создайте новый запрос:
+- Метод: GET
+- URL: {{baseUrl}}/health
+- Ожидаемый ответ: 200 OK
+Запрос 2: Simple Check
+
+text
+✅ Создайте новый запрос:
+- Метод: GET
+- URL: {{baseUrl}}/api/simple-check
+- Ожидаемый ответ: 200 OK с JSON
+3.2 Логин пользователя
+Запрос 3: Login
+
+text
+✅ Создайте новый запрос:
+- Метод: POST
+- URL: {{baseUrl}}/api/auth/login
+- Headers:
+  Content-Type: application/json
+- Body (raw, JSON):
+{
+    "username": "user1",
+    "password": "123456"
+}
+📌 Вкладка Tests:
+
+javascript
+// Проверяем успешный логин
+pm.test("Status code is 200", function () {
+    pm.response.to.have.status(200);
+});
+
+pm.test("Response has access token", function () {
+    const response = pm.response.json();
+    pm.expect(response).to.have.property('accessToken');
+    pm.expect(response.accessToken).to.not.be.empty;
+});
+
+// Сохраняем токены в переменные
+const response = pm.response.json();
+
+pm.environment.set("accessToken", response.accessToken);
+pm.environment.set("refreshToken", response.refreshToken);
+pm.environment.set("userId", response.userId);
+pm.environment.set("username", response.username);
+pm.environment.set("email", response.email);
+
+console.log("✅ Login successful!");
+console.log("User ID:", response.userId);
+console.log("Access token saved (first 20 chars):", response.accessToken.substring(0, 20) + "...");
+🔒 ШАГ 4: Проверка защищенных эндпоинтов
+4.1 Проверка авторизации
+Запрос 4: Check Authentication
+
+text
+✅ Создайте новый запрос:
+- Метод: GET
+- URL: {{baseUrl}}/api/test-auth/check
+- Headers:
+  Authorization: Bearer {{accessToken}}
+📌 Вкладка Tests:
+
+javascript
+pm.test("Status code is 200", function () {
+    pm.response.to.have.status(200);
+});
+
+pm.test("User is authenticated", function () {
+    const response = pm.response.json();
+    pm.expect(response.authenticated).to.be.true;
+    pm.expect(response.username).to.eql(pm.environment.get("username"));
+});
+
+console.log("✅ JWT authentication successful!");
+4.2 Защищенный endpoint
+Запрос 5: Protected Endpoint
+
+text
+✅ Создайте новый запрос:
+- Метод: GET
+- URL: {{baseUrl}}/api/test-auth/protected
+- Headers:
+  Authorization: Bearer {{accessToken}}
+📌 Вкладка Tests:
+
+javascript
+pm.test("Protected endpoint accessible", function () {
+    pm.response.to.have.status(200);
+    const response = pm.response.json();
+    pm.expect(response.message).to.include("JWT works");
+});
+
+console.log("✅ Protected endpoint works!");
+🔄 ШАГ 5: Тестирование Refresh Token
+5.1 Обновление токена
+Запрос 6: Refresh Token
+
+text
+✅ Создайте новый запрос:
+- Метод: POST
+- URL: {{baseUrl}}/api/auth/refresh
+- Headers:
+  Content-Type: application/json
+- Body (raw, JSON):
+{
+    "refreshToken": "{{refreshToken}}"
+}

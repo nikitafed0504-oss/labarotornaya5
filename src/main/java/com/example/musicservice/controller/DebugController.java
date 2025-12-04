@@ -1,65 +1,52 @@
 package com.example.musicservice.controller;
 
-import com.example.musicservice.model.*;
-import com.example.musicservice.repository.*;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestController
-@RequiredArgsConstructor
-@Slf4j
+@RequestMapping("/api/debug-headers")
 public class DebugController {
 
-    private final ArtistRepository artistRepository;
-    private final AlbumRepository albumRepository;
-    private final TrackRepository trackRepository;
-    private final UserRepository userRepository;
-    private final PlaylistRepository playlistRepository;
-
-    @GetMapping("/api/debug/database")
-    public Map<String, Object> debugDatabase() {
-        log.info("Debug database endpoint called");
-
+    @GetMapping("/all")
+    public Map<String, Object> getAllHeaders(HttpServletRequest request) {
         Map<String, Object> result = new HashMap<>();
 
-        // Проверяем все таблицы
-        result.put("artists", artistRepository.count());
-        result.put("albums", albumRepository.count());
-        result.put("tracks", trackRepository.count());
-        result.put("users", userRepository.count());
-        result.put("playlists", playlistRepository.count());
+        // Все заголовки
+        Enumeration<String> headerNames = request.getHeaderNames();
+        Map<String, String> headers = new HashMap<>();
+        if (headerNames != null) {
+            while (headerNames.hasMoreElements()) {
+                String headerName = headerNames.nextElement();
+                headers.put(headerName, request.getHeader(headerName));
+            }
+        }
+        result.put("headers", headers);
 
-        log.info("Database debug result: {}", result);
+        // Authorization отдельно
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader == null) {
+            authHeader = request.getHeader("authorization");
+        }
+        result.put("authorizationHeader", authHeader);
+        result.put("hasAuthorization", authHeader != null);
+        result.put("startsWithBearer", authHeader != null && authHeader.startsWith("Bearer "));
+
+        // Информация о запросе
+        result.put("method", request.getMethod());
+        result.put("uri", request.getRequestURI());
+
         return result;
     }
 
-    @GetMapping("/api/debug/artists")
-    public Map<String, Object> debugArtists() {
-        log.info("Debug artists endpoint called");
-
-        var artists = artistRepository.findAll().stream()
-                .map(artist -> Map.of(
-                        "id", artist.getId(),
-                        "name", artist.getName(),
-                        "genre", artist.getGenre(),
-                        "trackCount", artist.getTracks().size()
-                ))
-                .collect(Collectors.toList());
-
-        return Map.of(
-                "totalArtists", artists.size(),
-                "artists", artists
-        );
-    }
-
-    @GetMapping("/api/debug/test")
-    public Map<String, String> debugTest() {
-        return Map.of("message", "Debug controller is working!");
+    @PostMapping("/test-post")
+    public Map<String, Object> testPost(@RequestBody Map<String, String> body,
+                                        HttpServletRequest request) {
+        Map<String, Object> result = getAllHeaders(request);
+        result.put("body", body);
+        return result;
     }
 }
